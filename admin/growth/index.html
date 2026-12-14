@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Superba Growth</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="/superba-logo.png">
+    <style>
+        :root {
+            --bg: #0b0b0f;
+            --panel: #15161c;
+            --panel-2: #1d1f28;
+            --border: #2a2d39;
+            --grid: #22242e;
+            --text: #ececf1;
+            --muted: #8a8fa3;
+            --accent: #6ee7ff;
+            --accent-soft: rgba(110, 231, 255, 0.12);
+            --gold: #e8b23a;
+            --gold-soft: rgba(232, 178, 58, 0.12);
+            --danger: #ff6b6b;
+            --ok: #6ee7b7;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+            min-height: 100vh;
+            line-height: 1.45;
+        }
+        .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 24px 80px; }
+
+        header.top {
+            display: flex; align-items: baseline; justify-content: space-between;
+            margin-bottom: 6px; flex-wrap: wrap; gap: 8px;
+        }
+        header.top h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; margin: 0; }
+        header.top nav { font-size: 13px; color: var(--muted); display: flex; gap: 14px; align-items: center; }
+        header.top nav a { color: var(--muted); text-decoration: none; }
+        header.top nav a:hover { color: var(--text); }
+        header.top nav button {
+            background: none; border: 1px solid var(--border); color: var(--muted);
+            padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+        }
+        header.top nav button:hover { color: var(--text); border-color: var(--text); }
+        .asof { font-size: 13px; color: var(--muted); margin: 0 0 24px; }
+
+        /* login card (same mechanism as /admin) */
+        .login {
+            max-width: 380px; margin: 12vh auto 0; padding: 28px;
+            background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+        }
+        .login h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+        .login p  { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+        .login form { display: flex; flex-direction: column; gap: 10px; }
+        .login input {
+            background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+            padding: 12px 14px; border-radius: 8px; font-size: 14px; font-family: inherit;
+            outline: none;
+        }
+        .login input:focus { border-color: var(--accent); }
+        .login button {
+            background: var(--accent); color: #0b0b0f; border: none;
+            padding: 12px 14px; border-radius: 8px; font-size: 14px; font-weight: 600;
+            cursor: pointer;
+        }
+        .login button:disabled { opacity: 0.5; cursor: progress; }
+        .login .msg { margin-top: 10px; font-size: 13px; min-height: 1.2em; }
+        .login .msg.err { color: var(--danger); }
+
+        section { margin-bottom: 30px; }
+        section h2 { font-size: 17px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.2px; }
+        section .sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+
+        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .kpi {
+            background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+            padding: 14px 16px;
+        }
+        .kpi b { display: block; font-size: 25px; font-weight: 700; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+        .kpi span { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+        .kpi small { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; opacity: 0.8; }
+        .kpi.hero { background: var(--gold-soft); border-color: var(--gold); }
+        .kpi.hero b { color: var(--gold); }
+
+        .card {
+            background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+            padding: 16px 16px 10px;
+        }
+        .chart-wrap { overflow-x: auto; }
+        svg { display: block; }
+        svg text { font-family: inherit; font-variant-numeric: tabular-nums; }
+        .note { font-size: 12px; color: var(--muted); margin: 8px 2px 4px; }
+
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+        .funnel { display: grid; gap: 8px; padding: 4px 0 8px; }
+        .frow { display: grid; grid-template-columns: 170px 1fr 110px; gap: 12px; align-items: center; font-size: 13.5px; }
+        .frow .bar { height: 20px; border-radius: 4px; background: var(--accent); min-width: 3px; }
+        .frow.gold .bar { background: var(--gold); }
+        .frow .lab { color: var(--muted); }
+        .frow .val { font-weight: 600; font-variant-numeric: tabular-nums; }
+        @media (max-width: 600px) { .frow { grid-template-columns: 120px 1fr 100px; font-size: 12.5px; } }
+
+        .table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead th {
+            text-align: right; padding: 10px 14px; font-weight: 600; font-size: 11px;
+            text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted);
+            background: var(--panel-2); border-bottom: 1px solid var(--border);
+        }
+        thead th:first-child, tbody td:first-child { text-align: left; }
+        tbody td { padding: 8px 14px; border-bottom: 1px solid var(--grid); text-align: right; font-variant-numeric: tabular-nums; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr.dim td { color: var(--muted); }
+        .empty, .err { padding: 24px; text-align: center; color: var(--muted); font-size: 14px; }
+        .err { color: var(--danger); }
+        .footer-meta { margin-top: 20px; font-size: 11px; color: var(--muted); }
+
+        #tip {
+            position: fixed; pointer-events: none; background: var(--text); color: var(--bg);
+            font-size: 12px; padding: 5px 9px; border-radius: 6px; opacity: 0;
+            transition: opacity .12s; z-index: 10; font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        @media (prefers-reduced-motion: reduce) { #tip { transition: none; } }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <!-- Login view -->
+        <div id="login-view" class="login" hidden>
+            <h2>Superba Growth</h2>
+            <p>Enter the admin password.</p>
+            <form id="login-form">
+                <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+                <button id="login-btn" type="submit">Sign in</button>
+            </form>
+            <div id="login-msg" class="msg"></div>
+        </div>
+
+        <!-- Report view -->
+        <div id="report-view" hidden>
+            <header class="top">
+                <h1>User Growth &amp; Activity</h1>
+                <nav>
+                    <a href="/admin/">← Dashboard</a>
+                    <button id="reload-btn">↻ Refresh</button>
+                    <button id="signout-btn">Sign out</button>
+                </nav>
+            </header>
+            <p class="asof" id="asof">Loading…</p>
+
+            <section>
+                <div id="kpis" class="kpis"></div>
+            </section>
+
+            <section>
+                <h2>Registered users</h2>
+                <p class="sub" id="users-sub"></p>
+                <div class="card"><div class="chart-wrap"><div id="c-users"></div></div></div>
+            </section>
+
+            <div class="grid2">
+                <section>
+                    <h2>Runs per month</h2>
+                    <p class="sub" id="runs-sub"></p>
+                    <div class="card"><div class="chart-wrap"><div id="c-runs"></div></div></div>
+                </section>
+                <section>
+                    <h2>Active runners per month</h2>
+                    <p class="sub">Users with ≥ 1 recorded run that month.</p>
+                    <div class="card"><div class="chart-wrap"><div id="c-runners"></div></div></div>
+                </section>
+            </div>
+
+            <section>
+                <h2>Runner retention, month over month</h2>
+                <p class="sub" id="ret-sub"></p>
+                <div class="card">
+                    <div class="chart-wrap"><div id="c-ret"></div></div>
+                    <p class="note">The latest bar measures returns during the current month, which is still in progress — it rises as the month completes.</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>Engagement funnel</h2>
+                <p class="sub">Depth of use across the whole user base, lifetime.</p>
+                <div class="card"><div id="funnel" class="funnel"></div></div>
+            </section>
+
+            <section>
+                <h2>Social graph</h2>
+                <div id="social" class="kpis"></div>
+            </section>
+
+            <section>
+                <h2>Monthly detail</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Month</th><th>Sign-ups</th><th>Total users</th>
+                                <th>Runs</th><th>Active runners</th><th>Distance (km)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="footer-meta">
+                    "Active runner" = user with ≥ 1 recorded run in the period. Retention = share of a
+                    month's runners who ran again the following calendar month. The current month is
+                    partial. Early runs can predate the first profile record (early-access data).
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="tip" role="presentation"></div>
+
+    <script type="module">
+        const SUPABASE_URL = "https://tqugnlmtkvmdzwqskgva.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxdWdubG10a3ZtZHp3cXNrZ3ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIxNDYwNzgsImV4cCI6MjA3NzcyMjA3OH0.ObAL7EHHu36vbsjmTV7UexwzuIor6DsQdaRRFNc-EbM";
+        const FN_URL = `${SUPABASE_URL}/functions/v1/admin_metrics?view=growth`;
+        const PW_KEY = "superba_admin_pw"; // shared with /admin — one sign-in covers both
+
+        const $ = (id) => document.getElementById(id);
+
+        // ---------- View switching ----------
+        function showLogin(message) {
+            $("login-view").hidden = false;
+            $("report-view").hidden = true;
+            if (message) {
+                const msg = $("login-msg");
+                msg.className = "msg err";
+                msg.textContent = message;
+            }
+        }
+        function showReport() { $("login-view").hidden = true; $("report-view").hidden = false; }
+
+        $("login-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = $("login-btn");
+            btn.disabled = true;
+            btn.textContent = "Checking…";
+            sessionStorage.setItem(PW_KEY, $("password").value);
+            const ok = await load();
+            btn.disabled = false;
+            btn.textContent = "Sign in";
+            if (ok) {
+                showReport();
+                $("password").value = "";
+                $("login-msg").className = "msg";
+                $("login-msg").textContent = "";
+            }
+        });
+        $("signout-btn").addEventListener("click", () => {
+            sessionStorage.removeItem(PW_KEY);
+            window.location.reload();
+        });
+        $("reload-btn").addEventListener("click", load);
+
+        // ---------- Data ----------
+        async function load() {
+            const pw = sessionStorage.getItem(PW_KEY);
+            if (!pw) { showLogin(); return false; }
+            $("asof").textContent = "Loading…";
+            let res;
+            try {
+                res = await fetch(FN_URL, {
+                    headers: {
+                        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+                        "x-admin-password": pw,
+                    },
+                });
+            } catch (err) {
+                $("asof").textContent = `Network error: ${err.message}`;
+                return false;
+            }
+            if (res.status === 401 || res.status === 403) {
+                sessionStorage.removeItem(PW_KEY);
+                showLogin("Wrong password.");
+                return false;
+            }
+            if (!res.ok) {
+                const txt = await res.text().catch(() => "");
+                $("asof").textContent = `HTTP ${res.status} — ${txt}`;
+                return true;
+            }
+            render(await res.json());
+            return true;
+        }
+
+        // ---------- Rendering ----------
+        const fmt = (n) => Number(n ?? 0).toLocaleString("en-US");
+        const monthLabel = (ym) => {
+            const [y, m] = ym.split("-").map(Number);
+            return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1]
+                 + (m === 1 ? ` ’${String(y).slice(2)}` : "");
+        };
+
+        const tip = $("tip");
+        function showTip(e, html) {
+            tip.innerHTML = html;
+            tip.style.opacity = 1;
+            tip.style.left = Math.min(e.clientX + 12, innerWidth - 170) + "px";
+            tip.style.top = (e.clientY - 34) + "px";
+        }
+        function hideTip() { tip.style.opacity = 0; }
+
+        const NS = "http://www.w3.org/2000/svg";
+        function el(n, at, parent) {
+            const e = document.createElementNS(NS, n);
+            for (const k in at) e.setAttribute(k, at[k]);
+            if (parent) parent.appendChild(e);
+            return e;
+        }
+        function niceMax(v) {
+            if (v <= 0) return 10;
+            const pow = Math.pow(10, Math.floor(Math.log10(v)));
+            for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) {
+                if (v <= m * pow) return m * pow;
+            }
+            return 10 * pow;
+        }
+        function gridSteps(max) { return [0, max / 4, max / 2, (3 * max) / 4, max]; }
+
+        function clearChart(mount) { $(mount).innerHTML = ""; }
+
+        function lineChart(mount, data, { label, unit }) {
+            clearChart(mount);
+            const W = 920, H = 260, L = 46, R = 16, T = 18, B = 30;
+            const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": label }, $(mount));
+            const max = niceMax(Math.max(...data.map(d => d.v)) * 1.08);
+            const x = (i) => L + (W - L - R) * (data.length > 1 ? i / (data.length - 1) : 0.5);
+            const y = (v) => T + (H - T - B) * (1 - v / max);
+            for (const g of gridSteps(max)) {
+                el("line", { x1: L, x2: W - R, y1: y(g), y2: y(g), stroke: "var(--grid)", "stroke-width": 1 }, svg);
+                el("text", { x: L - 8, y: y(g) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--muted)" }, svg)
+                    .textContent = fmt(Math.round(g));
+            }
+            let d = "";
+            data.forEach((p, i) => { d += (d ? " L" : "M") + x(i) + " " + y(p.v); });
+            el("path", { d: d + ` L ${x(data.length - 1)} ${y(0)} L ${x(0)} ${y(0)} Z`, fill: "var(--accent-soft)" }, svg);
+            el("path", { d, fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+            const step = Math.ceil(data.length / 14);
+            data.forEach((p, i) => {
+                if (i % step === 0 || i === data.length - 1) {
+                    el("text", { x: x(i), y: H - 8, "text-anchor": "middle", "font-size": 10.5, fill: "var(--muted)" }, svg)
+                        .textContent = monthLabel(p.m);
+                }
+                const last = i === data.length - 1;
+                el("circle", { cx: x(i), cy: y(p.v), r: last ? 5 : 3, fill: "var(--accent)", stroke: "var(--panel)", "stroke-width": 2 }, svg);
+                if (last) {
+                    el("text", { x: x(i) - 10, y: y(p.v) - 10, "text-anchor": "end", "font-size": 13, "font-weight": 700, fill: "var(--accent)" }, svg)
+                        .textContent = fmt(p.v);
+                }
+                const hit = el("rect", { x: x(i) - 18, y: T, width: 36, height: H - T - B, fill: "transparent" }, svg);
+                hit.addEventListener("mousemove", (e) => showTip(e, `<b>${p.m}</b> · ${fmt(p.v)}${unit || ""}`));
+                hit.addEventListener("mouseleave", hideTip);
+            });
+        }
+
+        function barChart(mount, data, { label, unit, pct, avg }) {
+            clearChart(mount);
+            const W = 920, H = 240, L = 42, R = 8, T = 16, B = 30;
+            const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": label }, $(mount));
+            const max = pct ? 100 : niceMax(Math.max(...data.map(d => d.v)) * 1.1);
+            const y = (v) => T + (H - T - B) * (1 - v / max);
+            const bw = (W - L - R) / data.length;
+            for (const g of gridSteps(max)) {
+                el("line", { x1: L, x2: W - R, y1: y(g), y2: y(g), stroke: "var(--grid)", "stroke-width": 1 }, svg);
+                el("text", { x: L - 7, y: y(g) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--muted)" }, svg)
+                    .textContent = fmt(Math.round(g));
+            }
+            if (avg != null) {
+                el("line", { x1: L, x2: W - R, y1: y(avg), y2: y(avg), stroke: "var(--gold)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+                el("text", { x: W - R, y: y(avg) - 6, "text-anchor": "end", "font-size": 11.5, "font-weight": 700, fill: "var(--gold)" }, svg)
+                    .textContent = `avg ${avg}%`;
+            }
+            const peak = Math.max(...data.map(d => d.v));
+            const step = Math.ceil(data.length / 14);
+            data.forEach((p, i) => {
+                const bx = L + i * bw + bw * 0.16, w = Math.max(bw * 0.68, 3), by = y(p.v);
+                const r = Math.min(4, w / 2);
+                const bar = el("path", {
+                    d: `M ${bx} ${by + r} Q ${bx} ${by} ${bx + r} ${by} L ${bx + w - r} ${by} Q ${bx + w} ${by} ${bx + w} ${by + r} L ${bx + w} ${y(0)} L ${bx} ${y(0)} Z`,
+                    fill: "var(--accent)", opacity: p.partial ? 0.45 : 1,
+                }, svg);
+                if (i % step === 0 || i === data.length - 1) {
+                    el("text", { x: bx + w / 2, y: H - 8, "text-anchor": "middle", "font-size": 10, fill: "var(--muted)" }, svg)
+                        .textContent = monthLabel(p.m) + (p.partial ? "*" : "");
+                }
+                if (pct || p.v === peak) {
+                    el("text", { x: bx + w / 2, y: by - 6, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "var(--muted)" }, svg)
+                        .textContent = fmt(p.v) + (pct ? "%" : "");
+                }
+                bar.addEventListener("mousemove", (e) =>
+                    showTip(e, `<b>${p.m}</b> · ${fmt(p.v)}${pct ? "%" : (unit || "")}${p.partial ? " (partial)" : ""}`));
+                bar.addEventListener("mouseleave", hideTip);
+            });
+        }
+
+        function kpi({ value, label, sub, hero }) {
+            return `<div class="kpi${hero ? " hero" : ""}"><b>${value}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ""}</div>`;
+        }
+
+        function render(p) {
+            const monthly = p.monthly || [];
+            const retention = p.retention || [];
+            const f = p.funnel || {};
+            const freq = p.frequency || {};
+            const totals = p.totals || {};
+            const last30 = p.last30 || {};
+            const social = p.social || {};
+            const nowYm = new Date().toISOString().slice(0, 7);
+
+            monthly.forEach(m => { m.partial = m.month === nowYm; });
+            // The newest retention pair measures returns into the current
+            // (incomplete) month.
+            if (retention.length) retention[retention.length - 1].partial = true;
+
+            // Average retention over complete pairs only.
+            const complete = retention.filter(r => !r.partial && Number(r.runners) > 0);
+            const avgRet = complete.length
+                ? Math.round(complete.reduce((s, r) => s + Number(r.pct), 0) / complete.length)
+                : null;
+
+            // Growth over the last 3 complete months.
+            const n = monthly.length;
+            const threeAgo = n >= 4 ? Number(monthly[n - 4].cumulative_users) : null;
+            const nowUsers = n ? Number(monthly[n - 1].cumulative_users) : 0;
+            const growthSub = threeAgo
+                ? `${fmt(threeAgo)} → ${fmt(nowUsers)} in 3 months`
+                : "";
+
+            const activation = f.total_users > 0 ? Math.round(100 * f.ran_any / f.total_users) : 0;
+
+            $("kpis").innerHTML = [
+                kpi({ value: fmt(f.total_users), label: "Registered users", sub: growthSub }),
+                kpi({ value: fmt(totals.total_runs), label: "Runs recorded", sub: `${fmt(totals.total_km)} km total` }),
+                avgRet != null
+                    ? kpi({ value: avgRet + "%", label: "Avg. M/M runner retention", sub: "complete months", hero: true })
+                    : "",
+                kpi({ value: activation + "%", label: "Activation", sub: `${fmt(f.ran_any)} of ${fmt(f.total_users)} users have run` }),
+                kpi({ value: freq.avg_runs_per_active_month ?? "—", label: "Runs per active user / mo", sub: `median ${freq.median_runs_per_active_month ?? "—"}` }),
+                kpi({ value: fmt(last30.runners), label: "Monthly active runners", sub: `${fmt(last30.runs)} runs · ${fmt(last30.km)} km in last 30 d` }),
+            ].join("");
+
+            $("users-sub").textContent = "Cumulative sign-ups by month.";
+            $("runs-sub").textContent = `${fmt(totals.total_runs)} total. Current month is partial.`;
+            $("ret-sub").textContent = avgRet != null
+                ? `Of users who ran in a given month, the share who ran again the following month. Average ${avgRet}% across complete months.`
+                : "Of users who ran in a given month, the share who ran again the following month.";
+
+            lineChart("c-users", monthly.map(m => ({ m: m.month, v: Number(m.cumulative_users) })),
+                { label: "Cumulative registered users by month", unit: " users" });
+            barChart("c-runs", monthly.map(m => ({ m: m.month, v: Number(m.runs), partial: m.partial })),
+                { label: "Runs recorded per month", unit: " runs" });
+            barChart("c-runners", monthly.map(m => ({ m: m.month, v: Number(m.active_runners), partial: m.partial })),
+                { label: "Active runners per month", unit: " runners" });
+            barChart("c-ret", retention.map(r => ({ m: r.month, v: Number(r.pct), partial: r.partial })),
+                { label: "Month-over-month runner retention", pct: true, avg: avgRet });
+
+            $("funnel").innerHTML = [
+                { lab: "Registered",        v: f.total_users, gold: false },
+                { lab: "Recorded a run",    v: f.ran_any,     gold: false },
+                { lab: "Ran twice or more", v: f.ran_2plus,   gold: false },
+                { lab: "10+ runs (core)",   v: f.ran_10plus,  gold: true  },
+            ].map(r => {
+                const pctOf = f.total_users > 0 ? 100 * r.v / f.total_users : 0;
+                return `<div class="frow${r.gold ? " gold" : ""}">
+                    <span class="lab">${r.lab}</span>
+                    <div><div class="bar" style="width:${Math.max(1.5, pctOf)}%"></div></div>
+                    <span class="val">${fmt(r.v)} · ${Math.round(pctOf)}%</span>
+                </div>`;
+            }).join("");
+
+            $("social").innerHTML = [
+                kpi({ value: fmt(social.accepted_friendships), label: "Accepted friendships" }),
+                kpi({ value: fmt(social.users_with_friends), label: "Users with ≥ 1 friend",
+                      sub: f.total_users > 0 ? `${Math.round(100 * social.users_with_friends / f.total_users)}% of all users` : "" }),
+                kpi({ value: social.avg_friends ?? "—", label: "Avg. friends per connected user" }),
+                kpi({ value: fmt(social.push_devices), label: "Push-enabled devices" }),
+            ].join("");
+
+            $("tbody").innerHTML = monthly.map(m => `
+                <tr${m.partial ? ' class="dim"' : ""}>
+                    <td>${monthLabel(m.month).split(" ")[0]} ’${m.month.slice(2, 4)}${m.partial ? "*" : ""}</td>
+                    <td>${fmt(m.signups)}</td>
+                    <td>${fmt(m.cumulative_users)}</td>
+                    <td>${fmt(m.runs)}</td>
+                    <td>${fmt(m.active_runners)}</td>
+                    <td>${fmt(m.km)}</td>
+                </tr>`).join("");
+
+            $("asof").textContent = "Live production data · refreshed " + new Date(p.generated_at).toLocaleString();
+        }
+
+        // ---------- Boot ----------
+        (async () => {
+            if (sessionStorage.getItem(PW_KEY)) {
+                showReport();
+                if (!(await load())) showLogin();
+            } else {
+                showLogin();
+            }
+        })();
+    </script>
+</body>
+</html>
